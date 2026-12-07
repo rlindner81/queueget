@@ -5,8 +5,8 @@ const { format } = require("util");
 const { assert, ordinal } = require("./helper");
 const { version } = require("../package.json");
 
-const usageText = () => {
-  const execPathInfo = pathlib.parse(process.argv[1]);
+const usageText = (execPath = process.argv[1]) => {
+  const execPathInfo = pathlib.parse(execPath);
   return format(
     `
 usage: %s [<options>]
