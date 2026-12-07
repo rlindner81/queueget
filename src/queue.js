@@ -14,6 +14,14 @@ const _getAdapter = (name, collection) =>
       ? collection.fallback
       : null;
 
+const _decodeBase64UrlEntry = (entry) => {
+  if (entry.length < 4 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(entry)) {
+    return null;
+  }
+  const decoded = Buffer.from(entry, "base64").toString("utf8").trim();
+  return /^https?:\/\/\S+/.test(decoded) ? decoded : null;
+};
+
 const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile, retries = 3, limit, routername }) => {
   const router = _getAdapter(routername, routers);
   if (router != null) {
@@ -29,7 +37,9 @@ const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile,
     console.log(`restored queue ${restoreFile}`);
   }
   if (!(await tryAccess(queueFile))) {
-    return console.error(`error: could not find queue file ${queueFile}`);
+    console.error(`error: could not find queue file ${queueFile}`);
+    process.exitCode = 1;
+    return;
   }
   console.log(`loading queue ${queueFile} (${await queueStack.size()})`);
   if (retainFile !== null && (await tryAccess(retainFile))) {
@@ -47,16 +57,16 @@ const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile,
     if (entry === null) {
       break;
     }
-    const base64Match = /^[A-Za-z0-9+/]+={0,3}$/.exec(entry);
-    if (base64Match !== null) {
-      await queueStack.pop();
-      await queueStack.pushTop(Buffer.from(entry, "base64").toString());
+    const decodedEntry = _decodeBase64UrlEntry(entry);
+    if (decodedEntry !== null) {
+      await queueStack.remove(entry);
+      await queueStack.pushTop(decodedEntry);
       continue;
     }
 
     const urlMatch = /^https?:\/\/\S+/.exec(entry);
     if (urlMatch === null) {
-      await queueStack.pop();
+      await queueStack.remove(entry);
       continue;
     }
     const [url] = urlMatch;
@@ -65,16 +75,18 @@ const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile,
       urlParts = new URL(url);
     } catch (err) {
       console.error(`error: could not parse url ${url}`);
-      await queueStack.pop();
+      await queueStack.remove(entry);
       continue;
     }
     const { hostname } = urlParts;
     let filenames = null;
+    let succeeded = false;
     for (let retry = 1; ;) {
       try {
         const loader = _getAdapter(hostname, loaders);
         console.info(`using hoster ${loader.name} for ${url}`);
         filenames = await loader.load(url, urlParts, { flatten, queueStack, limit, router });
+        succeeded = true;
         break;
       } catch (err) {
         console.error(err.stack || err.message);
@@ -86,8 +98,10 @@ const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile,
         }
       }
     }
-    await queueStack.pop();
-    if (filenames && Array.isArray(filenames) && filenames.length > 0) {
+    await queueStack.remove(entry);
+    if (!succeeded) {
+      await historyStack.pushTop(`# FAILED: ${entry}`, "");
+    } else if (filenames && Array.isArray(filenames) && filenames.length > 0) {
       await historyStack.pushTop(entry, ...filenames, "");
     } else {
       await historyStack.pushTop(entry, "");

@@ -6,13 +6,21 @@ const { promisify } = require("util");
 const readFile = promisify(fs.readFile);
 const writeFile = promisify(fs.writeFile);
 const copyFile = promisify(fs.copyFile);
+const rename = promisify(fs.rename);
+const unlink = promisify(fs.unlink);
 
 const newFilestack = (filepath) => {
   const flush = async (lines) => {
+    const tmpPath = `${filepath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2)}.tmp`;
     try {
-      await writeFile(filepath, lines.join("\n"));
+      await writeFile(tmpPath, lines.join("\n"));
+      await rename(tmpPath, filepath);
     } catch (err) {
-      console.error(`could not write filepath ${filepath}: ${err.message}`);
+      try {
+        await unlink(tmpPath);
+        // eslint-disable-next-line no-empty
+      } catch (cleanupErr) {}
+      throw err;
     }
   };
 
@@ -53,6 +61,17 @@ const newFilestack = (filepath) => {
     return value;
   };
 
+  const remove = async (value) => {
+    const lines = await unflush();
+    const index = lines.indexOf(value);
+    if (index === -1) {
+      return false;
+    }
+    lines.splice(index, 1);
+    await flush(lines);
+    return true;
+  };
+
   const peek = async (index = 0) => {
     const lines = await unflush();
     if (lines.length === 0) {
@@ -90,6 +109,7 @@ const newFilestack = (filepath) => {
     pushTop,
     pushBottom,
     pop,
+    remove,
     peek,
     size,
     backup,

@@ -81,4 +81,58 @@ describe("commonload", () => {
     });
     expect(fs.readFileSync("sample.bin", "utf8")).toBe("0123456789");
   });
+
+  test("follows 302 redirects and resolves relative Location headers", async () => {
+    const redirectRes = createMockResponse({
+      statusCode: 302,
+      headers: { location: "/cdn/final.bin" },
+      body: "redirecting",
+    });
+    const resumeSpy = jest.spyOn(redirectRes, "resume");
+    requestRaw
+      .mockResolvedValueOnce(redirectRes)
+      .mockResolvedValueOnce(createMockResponse({ statusCode: 200, headers: { "content-length": "4" }, body: "data" }));
+
+    const result = await commonload({ filepath: "final.bin", url: "https://example.com/start" });
+
+    expect(result).toEqual(["final.bin"]);
+    expect(resumeSpy).toHaveBeenCalled();
+    expect(requestRaw).toHaveBeenNthCalledWith(2, { url: "https://example.com/cdn/final.bin" });
+    expect(fs.readFileSync("final.bin", "utf8")).toBe("data");
+  });
+
+  test("does not rename .partial when errorStatusHandler returns false", async () => {
+    const errorRes = createMockResponse({ statusCode: 404, statusMessage: "Not Found", body: "nope" });
+    const resumeSpy = jest.spyOn(errorRes, "resume");
+    requestRaw.mockResolvedValueOnce(errorRes);
+
+    const result = await commonload({
+      filepath: "missing.bin",
+      url: "https://example.com/missing.bin",
+      errorStatusHandler: async () => false,
+    });
+
+    expect(result).toEqual([]);
+    expect(resumeSpy).toHaveBeenCalled();
+    expect(fs.existsSync("missing.bin")).toBe(false);
+  });
+
+  test("handles chunked responses without Content-Length and wildcard Content-Range", async () => {
+    requestRaw.mockResolvedValueOnce(
+      createMockResponse({
+        statusCode: 206,
+        headers: { "content-range": "bytes 0-5/*" },
+        body: "abcdef",
+      }),
+    );
+
+    const result = await commonload({
+      filepath: "chunked.bin",
+      url: "https://example.com/chunked.bin",
+      requestSize: 100,
+    });
+
+    expect(result).toEqual(["chunked.bin"]);
+    expect(fs.readFileSync("chunked.bin", "utf8")).toBe("abcdef");
+  });
 });

@@ -5,21 +5,20 @@ const { versionText, usageText, parseArgs } = require("../src/args");
 const queue = require("../src/queue");
 
 (async () => {
-  let options;
   try {
-    options = parseArgs(process.argv.slice(2));
+    const options = parseArgs(process.argv.slice(2));
+
+    if (!options || options.help) {
+      return console.info(usageText());
+    }
+
+    if (options.version) {
+      return console.info(versionText());
+    }
+
+    await queue(options);
   } catch (err) {
-    console.error("error:", err.message);
-    return;
+    console.error("error:", err.stack || err.message);
+    process.exitCode = 1;
   }
-
-  if (!options || options.help) {
-    return console.info(usageText());
-  }
-
-  if (options.version) {
-    return console.info(versionText());
-  }
-
-  await queue(options);
 })();

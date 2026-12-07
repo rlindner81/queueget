@@ -19,12 +19,17 @@ const _toStr = (input) => {
   }
 };
 
-const requestRaw = ({ url, method, query, data, headers }) =>
+const DEFAULT_TIMEOUT_MS = 30_000;
+
+const requestRaw = ({ url, method, query, data, headers, timeout = DEFAULT_TIMEOUT_MS }) =>
   new Promise((resolve, reject) => {
     if (!url) {
-      return resolve(null);
+      return reject(new Error("url is required"));
     }
     const requestUrl = new URL(url);
+    if (requestUrl.protocol !== "https:" && requestUrl.protocol !== "http:") {
+      return reject(new Error(`unsupported protocol: ${requestUrl.protocol}`));
+    }
 
     if (query instanceof Object) {
       Object.entries(query).forEach(([key, value]) => {
@@ -42,6 +47,12 @@ const requestRaw = ({ url, method, query, data, headers }) =>
         ? https.request(requestUrl, requestOptions)
         : http.request(requestUrl, requestOptions);
 
+    if (timeout > 0) {
+      req.setTimeout(timeout, () => {
+        req.destroy(new Error(`request timed out after ${timeout}ms`));
+      });
+    }
+
     req.on("response", resolve);
     req.on("error", reject);
 
@@ -52,16 +63,18 @@ const requestRaw = ({ url, method, query, data, headers }) =>
     }
   });
 
-const request = async ({ url, method, query, data, headers }) => {
-  const response = await requestRaw({ url, method, query, data, headers });
-  let buffer = Buffer.alloc(0);
+const request = async ({ url, method, query, data, headers, timeout }) => {
+  const response = await requestRaw({ url, method, query, data, headers, timeout });
+  const chunks = [];
   for await (const chunk of response) {
-    buffer = Buffer.concat([buffer, chunk]);
+    chunks.push(chunk);
   }
+  const buffer = Buffer.concat(chunks);
 
   const contentType = response.headers["content-type"];
+  const mediaType = typeof contentType === "string" ? contentType.split(";")[0].trim().toLowerCase() : "";
   if (buffer.length > 0) {
-    response.data = contentType === "application/json" ? JSON.parse(buffer.toString()) : buffer.toString();
+    response.data = mediaType === "application/json" ? JSON.parse(buffer.toString()) : buffer.toString();
   }
   return response;
 };
