@@ -159,6 +159,7 @@ const load = async (url, urlParts, { flatten, limit, router }) => {
           }
         }
         if (!nodeKey) throw new Error(`could not decrypt node key for ${node.h}`);
+        if (!nodeAttrs) throw new Error(`could not decrypt node attributes for ${node.h}`);
         const nodeId = node.h;
         const nodeParentId = node.p;
         const nodeName = nodeAttrs.n;
