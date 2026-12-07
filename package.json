@@ -33,6 +33,10 @@
     "jest": "^30.5.2",
     "prettier": "^3.10.2"
   },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
+  },
   "keywords": [
     "cli",
     "request",
@@ -43,7 +47,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git://github.com/rlindner81/queueget.git"
+    "url": "git+https://github.com/rlindner81/queueget.git"
   },
   "bugs": {
     "url": "https://github.com/rlindner81/queueget/issues"
