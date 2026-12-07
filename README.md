@@ -24,13 +24,13 @@ has some convenience features, such as
 
 ```
 # queue file with link at the top
-echo 'http://www.mirrorservice.org/sites/releases.ubuntu.com/18.04.3/ubuntu-18.04.3-desktop-amd64.iso' > queue.txt
+echo 'https://www.mirrorservice.org/sites/releases.ubuntu.com/18.04.3/ubuntu-18.04.3-desktop-amd64.iso' > queue.txt
 
 # run queueget
 npx queueget
 
 # link is being processed, so still at the top, additional links go below
-echo 'http://www.mirrorservice.org/sites/releases.ubuntu.com/19.10/ubuntu-19.10-desktop-amd64.iso' >> queue.txt
+echo 'https://www.mirrorservice.org/sites/releases.ubuntu.com/19.10/ubuntu-19.10-desktop-amd64.iso' >> queue.txt
 
 # when processing finishes successfully, the topmost link is removed and further links are processed
 ```
