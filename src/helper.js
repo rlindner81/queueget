@@ -2,6 +2,7 @@
 
 const fs = require("fs");
 const crypto = require("crypto");
+const { isAbsolute, relative, resolve } = require("path");
 const { promisify } = require("util");
 
 const access = promisify(fs.access);
@@ -90,6 +91,34 @@ const tryAccess = async (...args) => {
   }
 };
 
+const resolveSafeFilepath = (filepath, baseDir = process.cwd()) => {
+  if (typeof filepath !== "string") {
+    throw new Error(`invalid filepath: ${String(filepath)}`);
+  }
+  const trimmed = filepath.trim();
+  if (
+    trimmed.length === 0 ||
+    trimmed.includes("\0") ||
+    isAbsolute(trimmed) ||
+    /^[a-zA-Z]:/.test(trimmed) ||
+    trimmed.startsWith("/") ||
+    trimmed.startsWith("\\")
+  ) {
+    throw new Error(`invalid filepath: ${filepath}`);
+  }
+  const segments = trimmed.split(/[\\/]/);
+  if (segments.includes("..")) {
+    throw new Error(`unsafe filepath: ${filepath}`);
+  }
+  const resolvedBase = resolve(baseDir);
+  const resolvedTarget = resolve(resolvedBase, trimmed);
+  const rel = relative(resolvedBase, resolvedTarget);
+  if (!rel || rel === "." || rel.startsWith("..") || isAbsolute(rel)) {
+    throw new Error(`unsafe filepath: ${filepath}`);
+  }
+  return rel;
+};
+
 module.exports = {
   group,
   assert,
@@ -110,4 +139,5 @@ module.exports = {
   cursorBackward,
   readableBytes,
   tryAccess,
+  resolveSafeFilepath,
 };
