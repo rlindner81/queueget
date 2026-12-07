@@ -66,7 +66,8 @@ const _decryptAttributes = (attributes, key, doFold = true) => {
   if (attributes.slice(0, 4) !== "MEGA") {
     throw new Error("failed attribute decryption");
   }
-  attributes = JSON.parse(attributes.slice(4).replace(/}.*?$/, "}"));
+  // eslint-disable-next-line no-control-regex
+  attributes = JSON.parse(attributes.slice(4).replace(/}\x00*$/, "}"));
   return attributes;
 };
 
