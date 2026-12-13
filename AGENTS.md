@@ -8,7 +8,7 @@ Guidance for coding agents working in this repository.
 
 ## Commands
 
-- **Test:** `npm test` (runs Vitest with V8 coverage over `src/**`)
+- **Test:** `npm test` (runs Vitest)
 - **Lint & format check:** `npm run lint` (runs `oxlint` and `oxfmt --check`)
 - **Auto-fix lint & formatting:** `npm run lint:fix`
 - **Individual checks:** `npm run oxlint`, `npm run oxfmt`, `npm run oxlint:fix`, `npm run oxfmt:fix`
