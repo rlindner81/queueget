@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "ignorePresets": ["group:recommended", "group:monorepos"],
+  "dependencyDashboardApproval": true,
+  "groupName": "all",
+  "rangeStrategy": "bump",
+  "packageRules": [
+    {
+      "description": "manage node upgrades manually",
+      "matchDepNames": ["node"],
+      "enabled": false
+    }
+  ]
+}
