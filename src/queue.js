@@ -1,9 +1,7 @@
-"use strict";
-
-const newFilestack = require("./filestack");
-const { sleep, tryAccess, readableBytes } = require("./helper");
-const loaders = require("./loader");
-const routers = require("./router");
+import newFilestack from "./filestack.js";
+import { sleep, tryAccess, readableBytes } from "./helper.js";
+import loaders from "./loader/index.js";
+import routers from "./router/index.js";
 
 const RETRY_FREQUENCY = 60;
 
@@ -109,4 +107,4 @@ const queue = async ({ flatten, queueFile, retainFile, historyFile, restoreFile,
   }
 };
 
-module.exports = queue;
+export default queue;

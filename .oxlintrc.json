@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "env": {
+    "node": true
+  },
+  "ignorePatterns": [".idea/", "node_modules/", "temp/"],
+  "rules": {
+    "no-constant-condition": ["error", { "checkLoops": false }],
+    "no-unused-vars": ["error", { "caughtErrors": "none" }]
+  },
+  "overrides": [
+    {
+      "files": ["test/**/*.js", "**/*.test.js"],
+      "plugins": ["vitest"]
+    }
+  ]
+}

@@ -1,11 +1,10 @@
-"use strict";
-
-const { readFileSync } = require("fs");
-const { join } = require("path");
-const { usageText, parseArgs } = require("../src/args");
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, test } from "vitest";
+import { usageText, parseArgs } from "../src/args.js";
 
 test("usage log", () => {
-  const readme = readFileSync(join(__dirname, "..", "README.md")).toString();
+  const readme = readFileSync(join(import.meta.dirname, "..", "README.md")).toString();
   const syntaxRe = /## Usage\n\n```([\w\W]*?)\n```/;
   const usageDoc = syntaxRe.exec(readme)[1];
   const usageLog = usageText("queueget");
@@ -65,6 +64,6 @@ describe("parseArgs", () => {
     [["--retain", "custom.txt"]],
     [["--unknown"]],
   ])("rejects invalid arguments %j", (badArgs) => {
-    expect(() => parseArgs(badArgs)).toThrow();
+    expect(() => parseArgs(badArgs)).toThrow(Error);
   });
 });

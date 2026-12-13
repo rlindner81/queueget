@@ -1,8 +1,6 @@
-"use strict";
-
-const http = require("http");
-const https = require("https");
-const { URL } = require("url");
+import http from "node:http";
+import https from "node:https";
+import { URL } from "node:url";
 
 const _toStr = (input) => {
   switch (typeof input) {
@@ -79,7 +77,4 @@ const request = async ({ url, method, query, data, headers, timeout }) => {
   return response;
 };
 
-module.exports = {
-  requestRaw,
-  request,
-};
+export { requestRaw, request };

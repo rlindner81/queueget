@@ -1,5 +1,5 @@
-"use strict";
+import fritzbox from "./fritzbox.js";
 
-module.exports = {
-  fritzbox: require("./fritzbox"),
+export default {
+  fritzbox,
 };

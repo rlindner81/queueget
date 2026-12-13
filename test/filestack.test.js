@@ -1,9 +1,8 @@
-"use strict";
-
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const newFilestack = require("../src/filestack");
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import newFilestack from "../src/filestack.js";
 
 describe("filestack", () => {
   let tmpDir;
@@ -30,6 +29,6 @@ describe("filestack", () => {
   test("flush propagates write errors instead of swallowing them", async () => {
     const invalidPath = path.join(tmpDir, "nonexistent-dir", "queue.txt");
     const stack = newFilestack(invalidPath);
-    await expect(stack.flush(["line"])).rejects.toThrow();
+    await expect(stack.flush(["line"])).rejects.toThrow(/ENOENT/i);
   });
 });

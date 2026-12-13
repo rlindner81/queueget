@@ -1,8 +1,7 @@
-"use strict";
-
-const os = require("os");
-const path = require("path");
-const { resolveSafeFilepath } = require("../src/helper");
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, test } from "vitest";
+import { resolveSafeFilepath } from "../src/helper.js";
 
 describe("resolveSafeFilepath", () => {
   const baseDir = path.join(os.tmpdir(), "queueget-base");
@@ -31,6 +30,6 @@ describe("resolveSafeFilepath", () => {
     "C:\\windows\\win.ini",
     "foo\0bar.txt",
   ])("rejects unsafe or invalid filepath %p", (badPath) => {
-    expect(() => resolveSafeFilepath(badPath, baseDir)).toThrow();
+    expect(() => resolveSafeFilepath(badPath, baseDir)).toThrow(/invalid filepath|unsafe filepath/i);
   });
 });

@@ -1,18 +1,19 @@
-"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-
-jest.mock("../src/loader", () => ({
-  fallback: {
-    name: "fallback",
-    load: jest.fn(),
+vi.mock("../src/loader/index.js", () => ({
+  default: {
+    fallback: {
+      name: "fallback",
+      load: vi.fn(),
+    },
   },
 }));
 
-const loaders = require("../src/loader");
-const queue = require("../src/queue");
+import loaders from "../src/loader/index.js";
+import queue from "../src/queue.js";
 
 describe("queue", () => {
   let tmpDir;

@@ -1,6 +1,5 @@
-"use strict";
-
-const { _parsePid, _kill, _isStopCommand } = require("../bin/daemon");
+import { describe, expect, test, vi } from "vitest";
+import { _parsePid, _kill, _isStopCommand } from "../bin/daemon.js";
 
 describe("daemon helpers", () => {
   describe("_parsePid", () => {
@@ -19,7 +18,7 @@ describe("daemon helpers", () => {
 
   describe("_kill", () => {
     test("calls process.kill only for valid positive integer PIDs", () => {
-      const killSpy = jest.spyOn(process, "kill").mockImplementation(() => true);
+      const killSpy = vi.spyOn(process, "kill").mockImplementation(() => true);
       try {
         _kill(12345);
         expect(killSpy).toHaveBeenCalledTimes(1);

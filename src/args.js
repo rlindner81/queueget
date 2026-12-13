@@ -1,9 +1,9 @@
-"use strict";
+import pathlib from "node:path";
+import { format, parseArgs as nodeParseArgs } from "node:util";
+import { assert } from "./helper.js";
+import pkg from "../package.json" with { type: "json" };
 
-const pathlib = require("path");
-const { format, parseArgs: nodeParseArgs } = require("util");
-const { assert } = require("./helper");
-const { version } = require("../package.json");
+const { version } = pkg;
 
 const usageText = (execPath = process.argv[1]) => {
   const execPathInfo = pathlib.parse(execPath);
@@ -84,8 +84,4 @@ const parseArgs = (args) => {
   };
 };
 
-module.exports = {
-  versionText,
-  usageText,
-  parseArgs,
-};
+export { versionText, usageText, parseArgs };

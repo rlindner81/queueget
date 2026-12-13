@@ -1,16 +1,15 @@
-"use strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { Readable } from "node:stream";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-const fs = require("fs");
-const os = require("os");
-const path = require("path");
-const { Readable } = require("stream");
-
-jest.mock("../src/request", () => ({
-  requestRaw: jest.fn(),
+vi.mock("../src/request.js", () => ({
+  requestRaw: vi.fn(),
 }));
 
-const { requestRaw } = require("../src/request");
-const { commonload } = require("../src/loader/common");
+import { requestRaw } from "../src/request.js";
+import { commonload } from "../src/loader/common.js";
 
 const createMockResponse = ({ statusCode = 200, statusMessage = "OK", headers = {}, body = "" }) => {
   const stream = Readable.from([Buffer.from(body)]);
@@ -88,7 +87,7 @@ describe("commonload", () => {
       headers: { location: "/cdn/final.bin" },
       body: "redirecting",
     });
-    const resumeSpy = jest.spyOn(redirectRes, "resume");
+    const resumeSpy = vi.spyOn(redirectRes, "resume");
     requestRaw
       .mockResolvedValueOnce(redirectRes)
       .mockResolvedValueOnce(createMockResponse({ statusCode: 200, headers: { "content-length": "4" }, body: "data" }));
@@ -103,7 +102,7 @@ describe("commonload", () => {
 
   test("does not rename .partial when errorStatusHandler returns false", async () => {
     const errorRes = createMockResponse({ statusCode: 404, statusMessage: "Not Found", body: "nope" });
-    const resumeSpy = jest.spyOn(errorRes, "resume");
+    const resumeSpy = vi.spyOn(errorRes, "resume");
     requestRaw.mockResolvedValueOnce(errorRes);
 
     const result = await commonload({

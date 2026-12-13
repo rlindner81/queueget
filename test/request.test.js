@@ -1,13 +1,12 @@
-"use strict";
-
-const { EventEmitter } = require("events");
-const http = require("http");
-const { Readable } = require("stream");
-const { request, requestRaw } = require("../src/request");
+import { EventEmitter } from "node:events";
+import http from "node:http";
+import { Readable } from "node:stream";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { request, requestRaw } from "../src/request.js";
 
 describe("request", () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   test("rejects missing url", async () => {
@@ -20,10 +19,10 @@ describe("request", () => {
   });
 
   test("concatenates multi-chunk responses and parses JSON with charset parameter", async () => {
-    jest.spyOn(http, "request").mockImplementation(() => {
+    vi.spyOn(http, "request").mockImplementation(() => {
       const req = new EventEmitter();
-      req.setTimeout = jest.fn();
-      req.end = jest.fn(() => {
+      req.setTimeout = vi.fn();
+      req.end = vi.fn(() => {
         const res = Readable.from([Buffer.from('{"ok":'), Buffer.from("true}")]);
         res.headers = { "content-type": "application/json; charset=utf-8" };
         req.emit("response", res);
@@ -36,15 +35,15 @@ describe("request", () => {
   });
 
   test("destroys and rejects when request times out", async () => {
-    jest.spyOn(http, "request").mockImplementation(() => {
+    vi.spyOn(http, "request").mockImplementation(() => {
       const req = new EventEmitter();
-      req.destroy = jest.fn((err) => {
+      req.destroy = vi.fn((err) => {
         req.emit("error", err);
       });
-      req.setTimeout = jest.fn((ms, cb) => {
+      req.setTimeout = vi.fn((ms, cb) => {
         setTimeout(cb, ms);
       });
-      req.end = jest.fn();
+      req.end = vi.fn();
       return req;
     });
 

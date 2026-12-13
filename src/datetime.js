@@ -1,4 +1,3 @@
-"use strict";
 const TIME_UNITS = Object.freeze({
   YEAR: "year",
   MONTH: "month",
@@ -35,6 +34,4 @@ const readableRelativeDateTime = (value, now = new Date()) => {
   return _getRelativeDateTime(value, now);
 };
 
-module.exports = {
-  readableRelativeDateTime,
-};
+export { readableRelativeDateTime };

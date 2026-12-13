@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-"use strict";
 
-const fritzbox = require("../src/router/fritzbox");
+import fritzbox from "../src/router/fritzbox.js";
 
-(async () => {
-  await fritzbox.refreshIp();
-})();
+await fritzbox.refreshIp();

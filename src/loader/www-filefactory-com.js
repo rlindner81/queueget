@@ -1,8 +1,6 @@
-"use strict";
-
-const { commonload } = require("./common");
-const { request, requestRaw } = require("../request");
-const { group, sleep } = require("../helper");
+import { commonload } from "./common.js";
+import { request, requestRaw } from "../request.js";
+import { group, sleep } from "../helper.js";
 
 const load = async (url, urlParts, { limit, router }) => {
   const firstData = (await request({ url })).data;
@@ -46,7 +44,7 @@ const load = async (url, urlParts, { limit, router }) => {
   return commonload({ filepath: filename, url: link, bytesPerSecond: limit });
 };
 
-module.exports = {
-  name: __filename.slice(__dirname.length + 1, -3),
+export default {
+  name: import.meta.filename.slice(import.meta.dirname.length + 1, -3),
   load,
 };

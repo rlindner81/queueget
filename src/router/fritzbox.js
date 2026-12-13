@@ -1,7 +1,5 @@
-"use strict";
-
-const { sleep } = require("../helper");
-const { request } = require("../request");
+import { sleep } from "../helper.js";
+import { request } from "../request.js";
 
 const SLEEP_REFRESH_DELAY = 120;
 const SLEEP_CONNECTION_GAP = 20;
@@ -70,7 +68,7 @@ const refreshIp = async () => {
   //  called again from outside
 };
 
-module.exports = {
-  name: __filename.slice(__dirname.length + 1, -3),
+export default {
+  name: import.meta.filename.slice(import.meta.dirname.length + 1, -3),
   refreshIp,
 };

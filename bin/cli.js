@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-"use strict";
 
-const { versionText, usageText, parseArgs } = require("../src/args");
-const queue = require("../src/queue");
+import { versionText, usageText, parseArgs } from "../src/args.js";
+import queue from "../src/queue.js";
 
 (async () => {
   try {

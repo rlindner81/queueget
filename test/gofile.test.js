@@ -1,18 +1,17 @@
-"use strict";
+import path from "node:path";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
-const path = require("path");
-
-jest.mock("../src/request", () => ({
-  request: jest.fn(),
+vi.mock("../src/request.js", () => ({
+  request: vi.fn(),
 }));
 
-jest.mock("../src/loader/common", () => ({
-  commonload: jest.fn(),
+vi.mock("../src/loader/common.js", () => ({
+  commonload: vi.fn(),
 }));
 
-const { request } = require("../src/request");
-const { commonload } = require("../src/loader/common");
-const gofile = require("../src/loader/gofile-io");
+import { request } from "../src/request.js";
+import { commonload } from "../src/loader/common.js";
+import gofile from "../src/loader/gofile-io.js";
 
 const MOCK_WT_SCRIPT = `
   function generateWT(token) {
@@ -208,7 +207,7 @@ describe("gofile-io loader", () => {
       throw new Error(`unexpected request: ${url}`);
     });
     commonload.mockImplementation(async ({ filepath }) => [filepath]);
-    const router = { refreshIp: jest.fn().mockResolvedValue() };
+    const router = { refreshIp: vi.fn().mockResolvedValue() };
 
     const url = "https://gofile.io/d/rate";
     const result = await gofile.load(url, new URL(url), { flatten: false, limit: 0, router });

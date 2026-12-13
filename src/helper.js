@@ -1,9 +1,7 @@
-"use strict";
-
-const fs = require("fs");
-const crypto = require("crypto");
-const { isAbsolute, relative, resolve } = require("path");
-const { promisify } = require("util");
+import fs from "node:fs";
+import crypto from "node:crypto";
+import { isAbsolute, relative, resolve } from "node:path";
+import { promisify } from "node:util";
 
 const access = promisify(fs.access);
 
@@ -47,7 +45,7 @@ const decrypt = (decipher, data) => Buffer.concat([decipher.update(data), deciph
 const wrapSyncInDebug =
   (fn) =>
   (...args) => {
-    console.log(`entering ${fn.name}`, JSON.stringify(arguments));
+    console.log(`entering ${fn.name}`, JSON.stringify(args));
     const result = fn.apply(fn, args);
     console.log(`exiting ${fn.name}`, JSON.stringify(result));
     return result;
@@ -119,7 +117,7 @@ const resolveSafeFilepath = (filepath, baseDir = process.cwd()) => {
   return rel;
 };
 
-module.exports = {
+export {
   group,
   assert,
   ordinal,

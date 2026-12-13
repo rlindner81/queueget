@@ -1,10 +1,9 @@
 #!/usr/bin/env node
-"use strict";
 
-const fs = require("fs");
-const path = require("path");
-const { promisify } = require("util");
-const { spawn } = require("child_process");
+import fs from "node:fs";
+import path from "node:path";
+import { promisify } from "node:util";
+import { spawn } from "node:child_process";
 
 const open = promisify(fs.open);
 const close = promisify(fs.close);
@@ -14,7 +13,7 @@ const unlink = promisify(fs.unlink);
 
 const PID_FILE = "queueget.pid";
 const LOG_FILE = "queueget.txt";
-const SCRIPT = path.join(__dirname, "cli.js");
+const SCRIPT = path.join(import.meta.dirname, "cli.js");
 
 const _parsePid = (content) => {
   const trimmed = String(content).trim();
@@ -38,12 +37,14 @@ const main = async () => {
   try {
     const pid = _parsePid((await readFile(PID_FILE)).toString());
     _kill(pid);
-    // eslint-disable-next-line no-empty
-  } catch (err) {}
+  } catch {
+    // ignore missing or stale pid file
+  }
   try {
     await unlink(PID_FILE);
-    // eslint-disable-next-line no-empty
-  } catch (err) {}
+  } catch {
+    // ignore missing pid file
+  }
 
   if (_isStopCommand(command)) {
     console.log("stopping queuegetd");
@@ -63,12 +64,8 @@ const main = async () => {
   }
 };
 
-if (require.main === module) {
+if (import.meta.main) {
   main();
 }
 
-module.exports = {
-  _parsePid,
-  _kill,
-  _isStopCommand,
-};
+export { _parsePid, _kill, _isStopCommand };

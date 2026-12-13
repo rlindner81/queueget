@@ -1,10 +1,8 @@
-"use strict";
-
-const fs = require("fs");
-const { dirname } = require("path");
-const { promisify } = require("util");
-const { requestRaw } = require("../request");
-const { readableBytes, cursorBackward, cursorForward, tryAccess, resolveSafeFilepath } = require("../helper");
+import fs from "node:fs";
+import { dirname } from "node:path";
+import { promisify } from "node:util";
+import { requestRaw } from "../request.js";
+import { readableBytes, cursorBackward, cursorForward, tryAccess, resolveSafeFilepath } from "../helper.js";
 
 const fsRenameAsync = promisify(fs.rename);
 const fsMkdirAsync = promisify(fs.mkdir);
@@ -83,14 +81,16 @@ const commonload = async ({
   let totalLoaded = 0;
   let totalLength = 0;
 
-  chunkTransform && chunkTransform.initialize();
+  chunkTransform?.initialize();
   const filepathPartial = `${filepath}${PARTIAL_SUFFIX}`;
   const partialExists = await tryAccess(filepathPartial);
 
   if (partialExists) {
     const fileIn = fs.createReadStream(filepathPartial);
     for await (const chunk of fileIn) {
-      chunkTransform && (await chunkTransform.update(chunk));
+      if (chunkTransform) {
+        await chunkTransform.update(chunk);
+      }
       totalLoaded += chunk.length;
     }
     fileIn.destroy();
@@ -134,7 +134,7 @@ const commonload = async ({
           fileOut = null;
         }
         totalLoaded = 0;
-        chunkTransform && chunkTransform.initialize();
+        chunkTransform?.initialize();
       }
       fileOut = fileOut ?? (await fs.promises.open(filepathPartial, totalLoaded > 0 ? "a" : "w"));
 
@@ -217,6 +217,4 @@ const commonload = async ({
   return [filepath];
 };
 
-module.exports = {
-  commonload,
-};
+export { commonload };

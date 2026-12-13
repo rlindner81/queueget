@@ -1,10 +1,8 @@
-"use strict";
-
-const { sep: pathSep } = require("path");
-const { commonload } = require("./common");
-const { sleep, base64urlDecode, decrypt, aesEcbDecipher, aesCbcDecipher, aesCtrDecipher } = require("../helper");
-const { request } = require("../request");
-const { readableRelativeDateTime } = require("../datetime");
+import { sep as pathSep } from "node:path";
+import { commonload } from "./common.js";
+import { sleep, base64urlDecode, decrypt, aesEcbDecipher, aesCbcDecipher, aesCtrDecipher } from "../helper.js";
+import { request } from "../request.js";
+import { readableRelativeDateTime } from "../datetime.js";
 
 const LINK_TYPE = {
   FILE: "#",
@@ -66,7 +64,7 @@ const _decryptAttributes = (attributes, key, doFold = true) => {
   if (attributes.slice(0, 4) !== "MEGA") {
     throw new Error("failed attribute decryption");
   }
-  // eslint-disable-next-line no-control-regex
+  // oxlint-disable-next-line no-control-regex
   attributes = JSON.parse(attributes.slice(4).replace(/}\x00*$/, "}"));
   return attributes;
 };
@@ -189,7 +187,7 @@ const load = async (url, urlParts, { flatten, limit, router }) => {
   }
 };
 
-module.exports = {
-  name: __filename.slice(__dirname.length + 1, -3),
+export default {
+  name: import.meta.filename.slice(import.meta.dirname.length + 1, -3),
   load,
 };

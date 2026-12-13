@@ -1,7 +1,5 @@
-"use strict";
-
-const fs = require("fs");
-const { promisify } = require("util");
+import fs from "node:fs";
+import { promisify } from "node:util";
 
 const readFile = promisify(fs.readFile);
 const writeFile = promisify(fs.writeFile);
@@ -18,8 +16,9 @@ const newFilestack = (filepath) => {
     } catch (err) {
       try {
         await unlink(tmpPath);
-        // eslint-disable-next-line no-empty
-      } catch (cleanupErr) {}
+      } catch {
+        // ignore cleanup failure
+      }
       throw err;
     }
   };
@@ -117,4 +116,4 @@ const newFilestack = (filepath) => {
   };
 };
 
-module.exports = newFilestack;
+export default newFilestack;

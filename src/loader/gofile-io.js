@@ -1,9 +1,7 @@
-"use strict";
-
-const vm = require("vm");
-const { sep: pathSep } = require("path");
-const { commonload } = require("./common");
-const { request } = require("../request");
+import vm from "node:vm";
+import { sep as pathSep } from "node:path";
+import { commonload } from "./common.js";
+import { request } from "../request.js";
 
 const API_BASE_URL = "https://api.gofile.io";
 const WT_SCRIPT_URL = "https://gofile.io/js/wt.obf.js";
@@ -173,7 +171,7 @@ const _collectFiles = async (contentId, parentPath, { flatten, router }) => {
   }
 
   const folderPath = flatten ? "" : parentPath ? [parentPath, data.name].join(pathSep) : data.name || "";
-  const children = [...Object.values(data.children || {})];
+  const children = Object.values(data.children || {});
   const totalPages = Number(metadata?.totalPages) || 1;
 
   for (let page = 2; page <= totalPages; page++) {
@@ -228,8 +226,8 @@ const load = async (url, urlParts, { flatten, limit, router }) => {
   return downloaded;
 };
 
-module.exports = {
-  name: __filename.slice(__dirname.length + 1, -3),
+export default {
+  name: import.meta.filename.slice(import.meta.dirname.length + 1, -3),
   load,
   _resetCache,
 };
