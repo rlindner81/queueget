@@ -135,4 +135,28 @@ describe("commonload", () => {
     expect(result).toEqual(["chunked.bin"]);
     expect(fs.readFileSync("chunked.bin", "utf8")).toBe("abcdef");
   });
+
+  test("forwards custom headers alongside range headers when resuming", async () => {
+    fs.writeFileSync("auth.bin.partial", "abc");
+    requestRaw.mockResolvedValueOnce(
+      createMockResponse({
+        statusCode: 206,
+        headers: { "content-range": "bytes 3-5/6", "content-length": "3" },
+        body: "def",
+      }),
+    );
+
+    const result = await commonload({
+      filepath: "auth.bin",
+      url: "https://example.com/auth.bin",
+      headers: { Cookie: "accountToken=tok123", "User-Agent": "TestAgent" },
+    });
+
+    expect(result).toEqual(["auth.bin"]);
+    expect(requestRaw).toHaveBeenCalledWith({
+      url: "https://example.com/auth.bin",
+      headers: { Cookie: "accountToken=tok123", "User-Agent": "TestAgent", range: "bytes=3-" },
+    });
+    expect(fs.readFileSync("auth.bin", "utf8")).toBe("abcdef");
+  });
 });

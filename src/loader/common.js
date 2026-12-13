@@ -61,6 +61,7 @@ const _writeChunk = async (fileHandle, data) => {
 const commonload = async ({
   filepath,
   url,
+  headers = {},
   requestSize = 0,
   bytesPerSecond = 0,
   errorStatusHandler = async (response) => {
@@ -108,7 +109,7 @@ const commonload = async ({
       let contentLength = 0;
       let dots = 0;
 
-      const requestHeaders = {};
+      const requestHeaders = { ...headers };
       if (requestSize > 0) {
         requestHeaders.range = `bytes=${totalLoaded}-${totalLoaded + requestSize - 1}`;
       } else if (totalLoaded > 0) {
